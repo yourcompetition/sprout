@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sprout">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#a9dcff" id="tc">
+<meta name="theme-color" content="#a3d8fb" id="tc">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -19,9 +19,10 @@
 <style>
 /* Layout: one-column phone app. Each tab opens on its own pastel colour field with a white sheet over it,
    a floating tab bar with one green add button, and bottom sheets for every edit.
-   Look: flat pastels with dark green ink. Green is always income, lavender is always expenses.
-   The picture is the sprout: its size is how much is saved, its mood is the last 30 days. */
+   Look: flat pastels with dark green ink. Green is always income, lavender expenses, butter yellow investments.
+   The picture is the 3D sprout (tree.js): its size is balance plus investments, its mood is the last 30 days. */
 :root{color-scheme:light dark;
+  --stars:radial-gradient(circle at 12% 40%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 27% 47%,#dfe9ff 0 1px,transparent 1.8px),radial-gradient(circle at 63% 9%,#fff 0 1.1px,transparent 2px),radial-gradient(circle at 92% 24%,#fff 0 1px,transparent 1.8px),radial-gradient(circle at 73% 50%,#dfe9ff 0 1.2px,transparent 2px),radial-gradient(circle at 48% 4%,#fff 0 1px,transparent 1.8px);
   --on:#1c2a22; /* ink on any pastel, in both themes */
   --bg:light-dark(#ffffff,#101213);--ink:light-dark(#1c2a22,#f1f4f1);--mute:light-dark(#637068,#a0aaa3);
   --panel:light-dark(#f3f6f2,#1b1e1f);--panel2:light-dark(#e7ece6,#2a2e2f);--line:light-dark(#e6ebe5,#272b2c);
@@ -29,7 +30,7 @@
   --nav:light-dark(#ffffff,#1f2324);--outside:light-dark(#e3f3e2,#090a0a);
   --good:light-dark(#1d7443,#7fdc9f);--bad:light-dark(#b3352f,#ff9d95);
   --mint:#c3eccb;--pink:#ffd0e2;--butter:#ffe99a;--sky:#c0e4ff;--lav:#dcd3ff;--peach:#ffd3b9;--aqua:#bdebe7;--coral:#ffcac5;--lime:#dcefa2;--grey:#e1e5e0;
-  --in:#3fae6b;--inb:light-dark(#5cc583,#3fae6b);--outb:light-dark(#b09df8,#9a82ec);
+  --in:#3fae6b;--inb:light-dark(#5cc583,#3fae6b);--outb:light-dark(#b09df8,#9a82ec);--invb:light-dark(#e8a917,#c98f12);--gold:light-dark(#855d00,#f2c75c);
   --field:var(--sky);
   --body:"DM Sans",system-ui,-apple-system,sans-serif;--head:Gabarito,"DM Sans",system-ui,sans-serif;
   --spring:cubic-bezier(.2,.9,.25,1.2);--ease:cubic-bezier(.2,.8,.2,1);--tabh:72px}
@@ -63,8 +64,8 @@ button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
 .on-field{background:rgba(255,255,255,.55);color:var(--on)}
 
 /* Home */
-.hero{position:relative;height:466px;overflow:hidden;color:var(--on);background:linear-gradient(#a9dcff,#e4f6ff 78%);isolation:isolate}
-.hero.down{background:linear-gradient(#c5cfe6,#eceaf3 78%)}
+.hero{position:relative;height:496px;overflow:hidden;color:var(--on);background:radial-gradient(circle 150px at calc(100% - 58px) 196px,#fffdf0 0 17%,rgba(255,246,196,.75) 24%,rgba(255,244,200,.28) 48%,transparent 100%),linear-gradient(#a3d8fb,#dcf2ff 70%,#f4fbf0);isolation:isolate}
+.hero.down{background:linear-gradient(#bcc6dc,#e6e6ee 78%)}
 .hero .scene{position:absolute;left:0;right:0;bottom:0;width:100%;height:330px;z-index:-1;display:block}
 .bar{display:flex;align-items:center;justify-content:space-between;padding-top:calc(12px + env(safe-area-inset-top,0px));height:calc(60px + env(safe-area-inset-top,0px))}
 .word{font:800 24px/1 var(--head);letter-spacing:-.02em}
@@ -75,7 +76,9 @@ button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
 .bignum.m{font-size:42px}.bignum.s{font-size:34px}
 .pill{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:32px;padding:0 13px 0 9px;border-radius:99px;background:rgba(255,255,255,.7);font-weight:600;font-size:14px;color:var(--on)}
 .pill .ic{width:17px;height:17px;stroke-width:2.4}
-.treebtn{position:absolute;left:50%;bottom:26px;width:240px;height:236px;transform:translateX(-50%);border-radius:40px}
+.treebtn{position:absolute;left:50%;bottom:32px;width:270px;height:256px;transform:translateX(-50%);border-radius:40px;touch-action:pan-y}
+.s3{position:absolute;inset:0;z-index:-1}
+.s3 .gl{display:block;width:100%;height:100%;opacity:0;transition:opacity .45s}.s3 .gl.on{opacity:1}
 .sheet{position:relative;margin-top:-30px;padding-top:22px;border-radius:30px 30px 0 0;background:var(--bg)}
 .grow{display:block;width:100%}
 .grow .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
@@ -88,6 +91,7 @@ button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
 .tile .k .ic{width:18px;height:18px;stroke-width:2.3}
 .tile .num{display:block;margin-top:14px;font-size:27px;line-height:1.05;overflow-wrap:anywhere}
 .tile .num.m{font-size:22px}
+.tile.wide{grid-column:1/-1}
 .tile em{display:block;margin-top:3px;font-style:normal;font-size:13px;opacity:.72}
 .head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
 .link{min-height:44px;font-weight:600;color:var(--mute);font-size:15px}
@@ -99,7 +103,7 @@ button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
 .tx b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx small{display:block;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx .amt{font:600 17px/1.2 var(--head);white-space:nowrap}
-.tx .amt.in{color:var(--good)}
+.tx .amt.in{color:var(--good)}.tx .amt.inv{color:var(--gold)}
 .empty{padding:26px 22px;border-radius:24px;background:var(--panel);text-align:center}
 .empty h2{margin-bottom:6px}.empty p{color:var(--mute);max-width:30ch;margin:0 auto}
 
@@ -151,6 +155,7 @@ button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
 .cr .lim .meter{height:8px;margin:3px 0 4px;background:var(--panel2)}
 .cr .lim .over i{background:var(--bad)}
 .cr .lim .overtx{color:var(--bad);font-weight:600}
+.split{display:flex;gap:3px;height:20px;margin:14px 0 6px}.split i{min-width:4px;border-radius:6px}
 table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 th,td{padding:10px 0 10px 8px;text-align:right;border-bottom:1px solid var(--line);font-weight:500}
 th:first-child,td:first-child{text-align:left;padding-left:0}
@@ -198,10 +203,10 @@ dialog.bye .sh{animation:down .2s ease-in forwards}dialog.bye::backdrop{opacity:
 .f em{display:block;margin-top:6px;font-style:normal;font-size:14px;color:var(--mute)}
 .err{min-height:20px;margin-top:8px;font-size:14px;font-weight:600;color:var(--bad)}
 /* add entry */
-.ent{--f:var(--lav)}.ent.in{--f:var(--mint)}
+.ent{--f:var(--lav)}.ent.in{--f:var(--mint)}.ent.inv{--f:var(--butter)}
 .etop{background:var(--f);color:var(--on);border-radius:32px 32px 28px 28px;padding-bottom:16px;transition:background-color .3s}
 .etop .shh{padding-bottom:4px}
-.etop .seg{flex:1;max-width:230px}
+.etop .seg{flex:1;max-width:252px}
 .eamt{display:block;padding:8px 20px 0;text-align:center;font:700 58px/1.1 var(--head);letter-spacing:-.03em;overflow-wrap:anywhere}
 .eamt.m{font-size:42px}.eamt.z{color:rgba(28,42,34,.45)}
 .pick{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:86px;gap:12px 0;overflow-x:auto;scrollbar-width:none;padding:16px 14px 6px}
@@ -225,7 +230,7 @@ dialog.bye .sh{animation:down .2s ease-in forwards}dialog.bye::backdrop{opacity:
 .efoot{display:flex;gap:10px;padding:0 20px}
 .efoot .btn:last-child{flex:1}
 @media(max-height:740px){.pick{grid-template-rows:auto}.keys button{height:44px}.eamt{font-size:46px}}
-@media(max-width:350px){.rl{display:none}}
+@media(max-width:350px){.rl,.etop .gap{display:none}.etop .seg button{font-size:14px}.field .seg{gap:0;grid-auto-columns:auto}.field .seg button{font-size:14px;padding:0 6px}}
 /* category editor */
 .sw{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;justify-items:center}
 .sw button{width:46px;height:46px;border-radius:50%}
@@ -240,11 +245,12 @@ dialog.bye .sh{animation:down .2s ease-in forwards}dialog.bye::backdrop{opacity:
 .stg div.on{background:var(--sky);color:var(--on)}
 .stg b{display:block;font:700 15px/1.2 var(--head);color:var(--ink)}
 .stg .on b{color:var(--on)}
-.stg svg{display:block;width:100%;height:92px}
+.stg svg,.stg img{display:block;width:100%;height:84px;object-fit:contain;margin-bottom:6px}
 
 /* First run */
-.wel{min-height:100dvh;background:linear-gradient(#a9dcff,#e4f6ff 320px);color:var(--on);display:flex;flex-direction:column;isolation:isolate;overflow:hidden}
+.wel{min-height:100dvh;background:linear-gradient(#a3d8fb,#dcf2ff 300px);color:var(--on);display:flex;flex-direction:column;isolation:isolate;overflow:hidden}
 .wel .art{flex:1;min-height:236px;position:relative}
+.wel .s3{inset:auto 0 0;height:360px}
 .wel .scene{position:absolute;inset:auto 0 0;width:100%;height:330px;z-index:-1}
 .wel h1{font-size:38px;max-width:12ch;margin:0 auto;text-align:center;text-wrap:balance}
 .wel .sun{transform:translate(16px,46px)}
@@ -278,8 +284,8 @@ dialog.bye .sh{animation:down .2s ease-in forwards}dialog.bye::backdrop{opacity:
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,*::backdrop{animation:none!important;transition:none!important}.tw{opacity:1}.fall,.rain{opacity:.8}}
 
 /* Night: the sky goes dark, other headers keep their hue as text on a deep ground */
-.night .hero,.night .wel{background:linear-gradient(#14233f,#2c4a66 78%);color:#f1f6fb}
-.night .hero.down{background:linear-gradient(#20222f,#3a3f52 78%)}
+.night .hero,.night .wel{background:var(--stars),radial-gradient(circle 95px at calc(100% - 62px) 190px,#fff8dc 0 20%,rgba(255,244,205,.3) 23%,transparent 100%),linear-gradient(#0f1d38,#2a4967 78%);color:#f1f6fb}
+.night .hero.down{background:linear-gradient(#1c1f2b,#3a3f52 78%)}
 .night .hero .pill,.night .hero .on-field{background:rgba(255,255,255,.16);color:#f1f6fb}
 .night .field{background:#1b1e1f;color:var(--field)}
 .night .field .on-field{background:#2a2e2f;color:var(--ink)}
@@ -318,8 +324,8 @@ home:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.
 plus:'M12 5v14M5 12h14',x:'M6 6l12 12M18 6L6 18',eye:'M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7-10-7-10-7zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',eyeoff:'M4 4l16 16M10 5.200A11 11 0 0 1 12 5c6.500 0 10 7 10 7a17 17 0 0 1-3 3.800M6.200 7A16 16 0 0 0 2 12s3.500 7 10 7a10 10 0 0 0 4.500-1M10 10a3 3 0 0 0 4 4',
 search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l4 4',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',inn:'M17 7L7 17M7 9v8h8',out:'M7 17L17 7M9 7h8v8',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',pen:'M4 20l1-4L16 5l3 3L8 19z',back:'M9 6h11v12H9l-6-6zM12 10l4 4M16 10l-4 4',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',flat:'M5 12h14',
 food:'M6 3v5a3 3 0 0 0 6 0V3M9 3v18M17 21v-7c-2 0-2.500-2-2.500-5S15.500 3 17 3z',cart:'M3 4h2l2.200 11h10.300l2-8H6M9 19.500h.01M16.500 19.500h.01',car:'M4 16v-4l2-5h12l2 5v4zM4 12h16M7 19v-3M17 19v-3',bag:'M5 8h14l1 12H4zM9 8V7a3 3 0 0 1 6 0v1',bolt:'M13 3L5 14h6l-1 7 8-11h-6z',heart:'M12 20s-7.500-4.500-7.500-10.200A4 4 0 0 1 12 7.500a4 4 0 0 1 7.500 2.300C19.500 15.500 12 20 12 20z',film:'M4 5h16v14H4zM4 9.500h16M9 5l-2 4.500M15 5l-2 4.500',repeat:'M4 11a7.500 7.500 0 0 1 13-4l2 2M19 4v5h-5M20 13a7.500 7.500 0 0 1-13 4l-2-2M5 20v-5h5',dots:'M6 12h.01M12 12h.01M18 12h.01',
-brief:'M4 8h16v11H4zM9 8V5h6v3M4 13h16',laptop:'M5 5h14v10H5zM3 19h18',gift:'M5 12h14v8H5zM3 8h18v4H3zM12 8v12M12 8S10 3 8 4s0 4 4 4zM12 8s2-5 4-4 0 4-4 4z',trend:'M4 17l5-5 4 3 7-8M15 7h5v5',undo:'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10H9',camera:'M4 8h3l2-3h6l2 3h3v11H4zM12 16.500a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',phone:'M7 3h10v18H7zM11 18h2',coffee:'M5 9h12v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM17 10h1.500a2.500 2.500 0 0 1 0 5H17M9 3v3M13 3v3',plane:'M21 3L3 10l7 4 4 7zM10 14l5-5',book:'M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10',gym:'M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12',pill:'M9 4.500l10.500 10.500a3.500 3.500 0 0 1-5 5L4 9.500a3.500 3.500 0 0 1 5-5zM9 14.500l5-5',music:'M9 18V5l11-2v13M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM20 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z',game:'M7 8h10a5 5 0 0 1 4.600 7c-.9 2.300-3 2.500-4.300.9L16 14H8l-1.300 1.900C5.400 17.500 3.300 17.300 2.400 15A5 5 0 0 1 7 8zM8 10v2.500M6.800 11.200h2.500M16 11h.01',bank:'M4 10l8-6 8 6zM6 10v7M10 10v7M14 10v7M18 10v7M4 20h16',leaf:'M6 18C4 9 11 4 20 4c0 10-5 16-14 14zM4 21c2-6 6-9 10-11',shirt:'M8 4L3 8l2.500 3L7 10v10h10V10l1.500 1L21 8l-5-4a4 4 0 0 1-8 0z',fuel:'M5 20V5h9v15M4 20h11M5 10h9M14 10h2a2 2 0 0 1 2 2v4a1.500 1.500 0 0 0 3 0V9l-3-3',wifi:'M3 10a13 13 0 0 1 18 0M6 13.500a8.500 8.500 0 0 1 12 0M9 17a4 4 0 0 1 6 0M12 20h.01',people:'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20a6.500 6.500 0 0 1 13 0M16 4.500a3.500 3.500 0 0 1 0 6M18 14a6.500 6.500 0 0 1 3.500 6',star:'M12 4l2.400 5 5.600.7-4.100 3.800 1.100 5.500-5-2.800-5 2.800 1.100-5.500L4 9.700 9.600 9z',bill:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6'};
-const PICK=['food','cart','coffee','car','fuel','plane','home','bolt','wifi','phone','bag','shirt','heart','pill','gym','film','music','game','book','people','gift','camera','laptop','brief','bank','trend','leaf','star','bill','repeat'];
+brief:'M4 8h16v11H4zM9 8V5h6v3M4 13h16',laptop:'M5 5h14v10H5zM3 19h18',gift:'M5 12h14v8H5zM3 8h18v4H3zM12 8v12M12 8S10 3 8 4s0 4 4 4zM12 8s2-5 4-4 0 4-4 4z',trend:'M4 17l5-5 4 3 7-8M15 7h5v5',undo:'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10H9',camera:'M4 8h3l2-3h6l2 3h3v11H4zM12 16.500a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',phone:'M7 3h10v18H7zM11 18h2',coffee:'M5 9h12v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM17 10h1.500a2.500 2.500 0 0 1 0 5H17M9 3v3M13 3v3',plane:'M21 3L3 10l7 4 4 7zM10 14l5-5',book:'M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10',gym:'M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12',pill:'M9 4.500l10.500 10.500a3.500 3.500 0 0 1-5 5L4 9.500a3.500 3.500 0 0 1 5-5zM9 14.500l5-5',music:'M9 18V5l11-2v13M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM20 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z',game:'M7 8h10a5 5 0 0 1 4.600 7c-.9 2.300-3 2.500-4.300.9L16 14H8l-1.300 1.900C5.400 17.500 3.300 17.300 2.400 15A5 5 0 0 1 7 8zM8 10v2.500M6.800 11.200h2.500M16 11h.01',bank:'M4 10l8-6 8 6zM6 10v7M10 10v7M14 10v7M18 10v7M4 20h16',leaf:'M6 18C4 9 11 4 20 4c0 10-5 16-14 14zM4 21c2-6 6-9 10-11',shirt:'M8 4L3 8l2.500 3L7 10v10h10V10l1.500 1L21 8l-5-4a4 4 0 0 1-8 0z',fuel:'M5 20V5h9v15M4 20h11M5 10h9M14 10h2a2 2 0 0 1 2 2v4a1.500 1.500 0 0 0 3 0V9l-3-3',wifi:'M3 10a13 13 0 0 1 18 0M6 13.500a8.500 8.500 0 0 1 12 0M9 17a4 4 0 0 1 6 0M12 20h.01',people:'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20a6.500 6.500 0 0 1 13 0M16 4.500a3.500 3.500 0 0 1 0 6M18 14a6.500 6.500 0 0 1 3.500 6',star:'M12 4l2.400 5 5.600.7-4.100 3.800 1.100 5.500-5-2.800-5 2.800 1.100-5.500L4 9.700 9.600 9z',bill:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',coin:'M12 20.500a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17zM9 8h6M9 11h6M10.500 8c4 0 4 5.500 0 5.500H9.500l4 3.500',gold:'M9 5h6l1.500 6h-9zM4 13h6l1.500 6h-9zM14 13h6l1.500 6h-9z',cap:'M2 9l10-5 10 5-10 5zM6 11.500V16c0 1.500 3 3 6 3s6-1.500 6-3v-4.500M22 9v6',sprout:'M12 21v-9M12 13c0-4-3-6-8-6 0 4 3 6 8 6zM12 10c0-4 3-6 8-6 0 4-3 6-8 6z',shield:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',btc:'M8 5v14M6 5h7.500a3.300 3.300 0 0 1 0 6.700H8h6.500a3.600 3.600 0 0 1 0 7.300H6M10.500 3v2M10.500 19v2'};
+const PICK=['food','cart','coffee','car','fuel','plane','home','bolt','wifi','phone','bag','shirt','heart','pill','gym','film','music','game','book','people','gift','camera','laptop','brief','bank','trend','leaf','star','bill','repeat','coin','gold','cap','sprout','shield','btc'];
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]||I.dots}"/></svg>`;
 /* pastel for circles, one step stronger of the same hue for chart marks */
 const COL={mint:['#c3eccb','#7ed39a'],lime:['#dcefa2','#bcdc68'],butter:['#ffe99a','#ffd359'],peach:['#ffd3b9','#ffb084'],coral:['#ffcac5','#ff9d95'],pink:['#ffd0e2','#ffa3c8'],lav:['#dcd3ff','#b6a4fb'],sky:['#c0e4ff','#82c5fa'],aqua:['#bdebe7','#7cd5ce'],grey:['#e1e5e0','#bcc5be']};
@@ -331,15 +337,19 @@ const KEY='sprout-v1';
 const C=(id,type,name,icon,color)=>({id,type,name,icon,color,limit:0});
 const DEF=()=>({v:1,ready:false,cur:'INR',start:0,goal:1e7,theme:'auto',hide:false,tx:[],rec:[],cats:[
  C('food','out','Food','food','peach'),C('groc','out','Groceries','cart','lime'),C('move','out','Transport','car','sky'),C('home','out','Rent','home','lav'),C('shop','out','Shopping','bag','pink'),C('bill','out','Bills','bolt','butter'),C('subs','out','Subscriptions','repeat','mint'),C('well','out','Health','heart','coral'),C('fun','out','Fun','film','aqua'),C('other-out','out','Other','dots','grey'),
- C('sal','in','Salary','brief','mint'),C('free','in','Freelance','laptop','sky'),C('inv','in','Investments','trend','lav'),C('gift','in','Gifts','gift','pink'),C('refu','in','Refunds','undo','butter'),C('other-in','in','Other','dots','grey')]});
+ C('sal','in','Salary','brief','mint'),C('free','in','Freelance','laptop','sky'),C('inv','in','Investments','trend','lav'),C('gift','in','Gifts','gift','pink'),C('refu','in','Refunds','undo','butter'),C('other-in','in','Other','dots','grey'),
+ C('sip','inv','SIP','trend','mint'),C('gold','inv','Gold','gold','butter'),C('stock','inv','Stocks','coin','sky'),C('learn','inv','Courses','cap','peach'),C('gear','inv','Work gear','laptop','lav'),C('fd','inv','Fixed deposit','bank','aqua'),C('other-inv','inv','Other','dots','grey')]});
+const TYPES={out:{one:'Expense',many:'Expenses',color:'lav',bar:'--outb'},inv:{one:'Invest',many:'Invested',color:'butter',bar:'--invb'},in:{one:'Income',many:'Income',color:'mint',bar:'--inb'}};
 const isDate=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&ymd(day(s))===s;
 /* Everything loaded or restored passes through here, so a damaged file can't break the app. */
 function clean(j){
   if(!j||j.v!==1||!Array.isArray(j.tx)||!Array.isArray(j.cats))return null;
-  const d=DEF(),n=(x,f=0)=>Number.isFinite(x)?Math.round(x):f,id=x=>typeof x==='string'&&/^[\w-]{1,40}$/.test(x),ty=x=>x==='in'||x==='out';
+  const d=DEF(),n=(x,f=0)=>Number.isFinite(x)?Math.round(x):f,id=x=>typeof x==='string'&&/^[\w-]{1,40}$/.test(x),ty=x=>x==='in'||x==='out'||x==='inv';
   d.ready=!!j.ready;d.cur=CUR[j.cur]?j.cur:'INR';d.start=n(j.start);d.goal=Math.max(100,n(j.goal,1e7));d.theme=['auto','light','dark'].includes(j.theme)?j.theme:'auto';d.hide=!!j.hide;
   const seen=new Set(),cats=j.cats.filter(c=>c&&id(c.id)&&ty(c.type)&&!seen.has(c.id)&&seen.add(c.id)).map(c=>({id:c.id,type:c.type,name:String(c.name||'Untitled').slice(0,24),icon:I[c.icon]?c.icon:'dots',color:COL[c.color]?c.color:'grey',limit:Math.max(0,n(c.limit))}));
-  for(const t of ['out','in'])if(!cats.some(c=>c.id==='other-'+t))cats.push(DEF().cats.find(c=>c.id==='other-'+t));
+  /* Data saved before investments existed gets the starter investment categories. */
+  if(!cats.some(c=>c.type==='inv'))cats.push(...DEF().cats.filter(c=>c.type==='inv'));
+  for(const t of ['out','in','inv'])if(!cats.some(c=>c.id==='other-'+t))cats.push(DEF().cats.find(c=>c.id==='other-'+t));
   d.cats=cats;
   const fix=x=>({id:x.id,type:x.type,amt:n(x.amt),cat:cats.some(c=>c.id===x.cat&&c.type===x.type)?x.cat:'other-'+x.type,note:String(x.note||'').slice(0,80)});
   const ok=x=>x&&id(x.id)&&ty(x.type)&&n(x.amt)>0;
@@ -373,7 +383,11 @@ function big(v,cls='bignum'){const s=fmt(v),m=s.match(/^(.*)(\.\d\d)$/);return `
 function parse(s){const n=parseFloat(String(s).replace(/−/g,'-').replace(/[^\d.-]/g,''));return Number.isFinite(n)?Math.round(clamp(n,-1e11,1e11)*100):NaN}
 const plain=v=>v?(v%100?(v/100).toFixed(2):String(v/100)):'';
 const signed=x=>x.type==='in'?x.amt:-x.amt;
+/* An investment leaves the balance but not your worth, so it never makes the tree shrink or droop. */
+const gain=x=>x.type==='in'?x.amt:x.type==='out'?-x.amt:0;
 const balance=(upto='9999')=>S.start+sum(S.tx,x=>x.date<=upto?signed(x):0);
+const worth=(upto='9999')=>S.start+sum(S.tx,x=>x.date<=upto?gain(x):0);
+const invested=(upto='9999')=>sum(S.tx,x=>x.type==='inv'&&x.date<=upto?x.amt:0);
 const inRange=(a,b,type)=>S.tx.filter(x=>x.date>=a&&x.date<=b&&(!type||x.type===type));
 const total=(a,b,type)=>sum(inRange(a,b,type),x=>x.amt);
 
@@ -389,9 +403,9 @@ function runRepeats(){
 const STAGES=[['Seed',0],['Sprout',0],['Seedling',.1],['Sapling',.25],['Young tree',.5],['Big tree',.75],['Full tree',1]];
 const need=i=>i<2?(i?1:0):Math.round(S.goal*STAGES[i][1]);
 function growth(){
-  const b=balance();let st=0;for(let i=1;i<7;i++)if(b>=need(i)&&b>0)st=i;
-  const t=today(),net=sum(inRange(addDays(t,-29),t),signed);
-  return {b,st,net,mood:net>0?'up':net<0?'down':'flat'};
+  const b=worth();let st=0;for(let i=1;i<7;i++)if(b>=need(i)&&b>0)st=i;
+  const t=today(),a=addDays(t,-29),net=sum(inRange(a,t),gain),inv=total(a,t,'inv');
+  return {b,st,net,inv,mood:net>0||(!net&&inv)?'up':net<0?'down':'flat'};
 }
 const leafP='M0 0C-10-24-38-28-52-15-44 4-18 10 0 0Z', ribP='M-6-3C-18-10-30-13-42-12';
 const leaf=(x,y,r,s=1,flip=1)=>`<g transform="translate(${x} ${y}) scale(${flip*s} ${s}) rotate(${r})"><path d="${leafP}" fill="var(--l2)"/><path d="M0 0C-18 10-44 4-52-15-36-4-16-4 0 0Z" fill="var(--l3)"/><path d="${ribP}" fill="none" stroke="var(--l1)" stroke-width="2.500" stroke-linecap="round"/></g>`;
@@ -440,9 +454,25 @@ function scene(st,mood,cls=''){
 }
 const mini=(st)=>`<svg viewBox="-125 -236 250 254" aria-hidden="true">${sprite(st,'up')}</svg>`.replaceAll('class="sway"','').replaceAll('class="blink"','');
 
+/* ---------- 3D plant: tree.js draws it; the flat drawing above steps in if 3D can't start ---------- */
+const D3={api:null,wait:null,off:false,pics:[]};
+function plant(){
+  const el=$('#s3');if(!el)return;const {st,mood,pop}=el.dataset;
+  if(D3.off){el.innerHTML=scene(+st,mood,pop);return}
+  if(!D3.api){D3.wait??=import('./tree.js').then(m=>{D3.api=m.createTree()}).catch(()=>{D3.off=true}).then(plant);return}
+  try{D3.api.show(el,{st:+st,mood,night:document.documentElement.classList.contains('night'),pop:!!pop})}catch(e){D3.off=true;return plant()}
+  const b=$('.treebtn');if(b)D3.api.grab(b);
+}
+/* Stage pictures are drawn one per frame the first time the growth sheet opens. */
+function pics(){
+  if(!D3.api)return;const i=$$('.stg img',dlg).findIndex(x=>!x.src);if(i<0)return;
+  requestAnimationFrame(()=>{try{D3.pics[i]??=D3.api.thumb(i)}catch(e){return}const im=$$('.stg img',dlg)[i];if(im){im.src=D3.pics[i];pics()}});
+}
+
 /* ---------- views ---------- */
 const ui={tab:'home',per:'month',at:today().slice(0,7),dn:'out',q:'',ft:'all',lim:80,pop:false};
-const TABS=[['home','Home','home','sky'],['history','History','list','butter'],['graphs','Graphs','chart','peach'],['settings','Settings','tune','pink']];
+const TABS=[['home','Home','home'],['history','History','list'],['graphs','Graphs','chart'],['invest','Invest','sprout']];
+const FIELD={home:'sky',history:'aqua',graphs:'peach',invest:'butter',settings:'pink'};
 const nice=(s,o)=>day(s).toLocaleDateString('en-GB',o);
 function dayName(s){const t=today();return s===t?'Today':s===addDays(t,-1)?'Yesterday':nice(s,{weekday:'short',day:'numeric',month:'short',...(s.slice(0,4)!==t.slice(0,4)?{year:'numeric'}:{})})}
 const monthName=(m,o={month:'long',year:'numeric'})=>nice(m+'-01',o);
@@ -455,19 +485,19 @@ const row=(x,withDay)=>{const c=cat(x.cat),sub=[x.note?c.name:'',withDay?dayName
 
 const V={
 home(){
-  const g=growth(),t=today(),m=t.slice(0,7),inn=total(m+'-01',t,'in'),out=total(m+'-01',t,'out'),next=g.st<6?need(g.st+1):0,pct=clamp(g.b/S.goal,0,1);
-  const say=!S.tx.length?['plus','Add your first entry to start growing']:g.mood==='up'?['up',`Growing: up ${fmt(g.net)} in 30 days`]:g.mood==='down'?['down',`Shrinking: down ${fmt(-g.net)} in 30 days`]:['flat','Holding steady for 30 days'];
+  const g=growth(),t=today(),m=t.slice(0,7),inn=total(m+'-01',t,'in'),out=total(m+'-01',t,'out'),iv=total(m+'-01',t,'inv'),ivAll=invested(),next=g.st<6?need(g.st+1):0,pct=clamp(g.b/S.goal,0,1);
+  const say=!S.tx.length?['plus','Add your first entry to start growing']:g.mood==='up'?['up',g.net?`Growing: up ${fmt(g.net)} in 30 days`:`Growing: invested ${fmt(g.inv)} in 30 days`]:g.mood==='down'?['down',`Shrinking: down ${fmt(-g.net)} in 30 days`]:['flat','Holding steady for 30 days'];
   const tile=(ty,l,v,i,bg)=>`<button class="tile" style="background:var(--${bg})" data-act="seeType" data-v="${ty}"><span class="k"><span>${l}</span><span>${ic(i)}</span></span><span class="num${fmt(v).length>9?' m':''}">${esc(fmt(v))}</span><em>${monthName(m,{month:'long'})}</em></button>`;
   const last=[...S.tx].sort(newest).slice(0,5),pop=ui.pop?'pop':'';ui.pop=false;
-  return `<section class="hero ${g.mood}">${scene(g.st,g.mood,pop)}
-   <div class="bar pad"><span class="word">Sprout</span><button class="ib on-field" data-act="hide" aria-label="${S.hide?'Show amounts':'Hide amounts'}">${ic(S.hide?'eyeoff':'eye')}</button></div>
-   <div class="bal pad"><p>Total balance</p><h1 style="font-size:inherit;letter-spacing:0">${big(g.b)}</h1><span class="pill">${ic(say[0])}${esc(say[1])}</span></div>
+  return `<section class="hero ${g.mood}"><div class="s3" id="s3" data-st="${g.st}" data-mood="${g.mood}" data-pop="${pop}"></div>
+   <div class="bar pad"><span class="word">Sprout</span><span style="display:flex;gap:8px"><button class="ib on-field" data-act="hide" aria-label="${S.hide?'Show amounts':'Hide amounts'}">${ic(S.hide?'eyeoff':'eye')}</button><button class="ib on-field" data-act="tab" data-v="settings" aria-label="Settings">${ic('tune')}</button></span></div>
+   <div class="bal pad"><p>Total balance</p><h1 style="font-size:inherit;letter-spacing:0">${big(balance())}</h1><span class="pill">${ic(say[0])}${esc(say[1])}</span></div>
    <button class="treebtn" data-act="goal" aria-label="Your tree is a ${STAGES[g.st][0].toLowerCase()}. See how it grows."></button></section>
   <section class="sheet pad">
    <button class="grow" data-act="goal"><span class="row"><h2>${STAGES[g.st][0]}</h2><span class="small mute">${S.hide?'':Math.round(pct*100)+'% of a full tree'}</span></span>
     <span class="meter" style="display:block"><i style="width:${(pct*100).toFixed(1)}%"></i></span>
-    <span class="small mute">${g.st===6?'You reached your goal. Tap to set a bigger one.':esc(g.st===0?'Save anything at all to wake it up':`${fmt(next-g.b)} more to become a ${STAGES[g.st+1][0].toLowerCase()}`)}</span></button>
-   <div class="tiles">${tile('in','Income',inn,'inn','mint')}${tile('out','Expenses',out,'out','lav')}</div>
+    <span class="small mute">${g.st===6?'You reached your goal. Tap to set a bigger one.':esc(g.st===0?'Save or invest anything at all to wake it up':`${fmt(next-g.b)} more to become a ${STAGES[g.st+1][0].toLowerCase()}`)}</span></button>
+   <div class="tiles">${tile('in','Income',inn,'inn','mint')}${tile('out','Expenses',out,'out','lav')}<button class="tile wide" style="background:var(--butter)" data-act="tab" data-v="invest"><span class="k"><span>Invested</span><span>${ic('sprout')}</span></span><span class="num${fmt(iv).length>9?' m':''}">${esc(fmt(iv))}</span><em>${monthName(m,{month:'long'})}${ivAll?` · ${esc(fmt(ivAll))} in total`:''}</em></button></div>
    ${last.length?`<div class="head"><h2>Latest</h2><button class="link" data-act="tab" data-v="history">See all</button></div><div class="rows">${last.map(x=>row(x,true)).join('')}</div>`
    :`<div class="empty"><h2>Nothing here yet</h2><p>Tap the green button to add money in or money out.</p></div>`}
   </section>`;
@@ -475,7 +505,7 @@ home(){
 history(){
   return `<header class="field pad"><div class="bar"><h1>History</h1></div>
    <label class="srch">${ic('search')}<span class="sr">Search entries</span><input id="q" type="search" placeholder="Search notes and categories" value="${esc(ui.q)}" autocomplete="off"></label>
-   <div class="seg" role="group" aria-label="Show">${[['all','All'],['in','Income'],['out','Expenses']].map(([v,l])=>`<button data-act="ft" data-v="${v}" aria-pressed="${ui.ft===v}">${l}</button>`).join('')}</div></header>
+   <div class="seg" role="group" aria-label="Show">${[['all','All'],['in','Income'],['out','Expenses'],['inv','Invested']].map(([v,l])=>`<button data-act="ft" data-v="${v}" aria-pressed="${ui.ft===v}">${l}</button>`).join('')}</div></header>
   <section class="sheet pad" id="hist">${histList()}</section>`;
 },
 graphs(){
@@ -485,12 +515,25 @@ graphs(){
    <div class="per"><button class="ib on-field" data-act="mv" data-v="-1" aria-label="Previous ${ui.per}">${ic('left')}</button><b aria-live="polite">${y?ui.at.slice(0,4):monthName(ui.at)}</b><button class="ib on-field" data-act="mv" data-v="1" aria-label="Next ${ui.per}" ${last?'disabled':''}>${ic('right')}</button></div></header>
   <section class="sheet pad">${graphBody()}</section>`;
 },
+invest(){
+  const t=today(),m=t.slice(0,7),all=invested(),mon=total(m+'-01',t,'inv'),by={};for(const x of S.tx)if(x.type==='inv')by[x.cat]=(by[x.cat]||0)+x.amt;
+  const list=Object.entries(by).map(([id,v])=>({c:cat(id),v})).sort((a,b)=>b.v-a.v),last=S.tx.filter(x=>x.type==='inv').sort(newest).slice(0,5);
+  return `<header class="field pad"><div class="bar"><h1>Investments</h1></div><p style="font-weight:500">Total invested</p><div>${big(all)}</div><p style="margin:4px 0 18px">${mon?`${esc(fmt(mon))} in ${monthName(m,{month:'long'})}`:`Nothing yet in ${monthName(m,{month:'long'})}`}</p>
+   <button class="btn wide" data-act="add" style="background:var(--on);color:#fff">${ic('plus')}Add investment</button></header>
+  <section class="sheet pad">${list.length?`
+   <div class="sec"><h2>How it built up</h2><p>What you put in, not today's market value</p><div class="ch" id="c4"></div></div>
+   <div class="sec"><h2>Where it is</h2><div class="split" aria-hidden="true">${list.map(x=>`<i style="flex:${x.v/all};background:${COL[x.c.color][1]}"></i>`).join('')}</div>
+    ${list.map(x=>`<button class="cr" data-act="seeCat" data-id="${x.c.id}">${dot(x.c)}<span><b>${esc(x.c.name)}</b><small>${pc(x.v/all)}</small></span><span class="amt">${esc(fmt(x.v))}</span></button>`).join('')}</div>
+   <div class="sec" style="margin-bottom:0"><div class="head"><h2>Latest</h2><button class="link" data-act="seeType" data-v="inv">See all</button></div><div class="rows">${last.map(x=>row(x,true)).join('')}</div></div>`
+   :`<div class="empty"><h2>Nothing invested yet</h2><p>Gold, a SIP, a course, new gear: add any spending that pays you back later.</p></div>`}</section>`;
+},
 settings(){
   const grid=t=>`<div class="cats">${S.cats.filter(c=>c.type===t).map(c=>`<button class="cat" data-act="cat" data-id="${c.id}">${dot(c)}<span>${esc(c.name)}</span></button>`).join('')}<button class="cat" data-act="cat" data-v="${t}"><span class="dot add">${ic('plus')}</span><span>Add</span></button></div>`;
   const set=(l,v,act)=>`<button class="set" data-act="${act}"><span>${l}</span><span>${esc(v)}${ic('right')}</span></button>`;
-  return `<header class="field pad"><div class="bar"><h1>Settings</h1></div></header>
+  return `<header class="field pad"><div class="bar" style="justify-content:flex-start;gap:14px"><button class="ib on-field" data-act="tab" data-v="home" aria-label="Back to Home">${ic('left')}</button><h1>Settings</h1></div></header>
   <section class="sheet pad">
    <div class="sec"><h2>Expense categories</h2>${grid('out')}</div>
+   <div class="sec"><h2>Investment categories</h2>${grid('inv')}</div>
    <div class="sec"><h2>Income categories</h2>${grid('in')}</div>
    ${S.rec.length?`<div class="sec"><h2>Repeats every month</h2><div class="rows">${S.rec.map(r=>{const c=cat(r.cat);return `<div class="tx">${dot(c)}<span><b>${esc(r.note||c.name)}</b><small>${esc(fmt(signed(r),{sign:true}))} · next ${esc(dayName(r.next))}</small></span><button class="btn sm soft" data-act="stopRec" data-id="${r.id}" aria-label="Stop repeating ${esc(r.note||c.name)}">Stop</button></div>`}).join('')}</div></div>`:''}
    <div class="sec"><h2 style="margin-bottom:6px">Your money</h2>${set('Full tree goal',fmt(S.goal),'goal')}${set('Starting balance',fmt(S.start),'goal')}
@@ -510,6 +553,15 @@ function histList(){
   return h+'</div>'+(a.length>ui.lim?`<button class="btn soft wide" style="margin-top:14px" data-act="more">Show older entries</button>`:'');
 }
 
+/* Running total of investments: the last 12 months, or fewer if you started later. */
+function investLine(){
+  const cur=today().slice(0,7),first=S.tx.reduce((a,x)=>x.type==='inv'&&x.date<a?x.date:a,today()).slice(0,7);
+  let n=1;while(n<12&&shift(cur,-n)>=first)n++;
+  const ms=Array.from({length:n},(_,i)=>shift(cur,i-n+1)),pts=[{k:'Start of '+monthName(ms[0],{month:'short'}),v:invested(addDays(ms[0]+'-01',-1)),x:0},...ms.map((m,i)=>({k:m===cur?'Today':'End of '+monthName(m,{month:'short',year:'numeric'}),v:invested(monthEnd(m)),x:i+1}))];
+  const step=Math.ceil(n/4),ticks=ms.map((m,i)=>[i+1,monthName(m,{month:'short'}).slice(0,3)]).filter((_,i)=>(n-1-i)%step===0);
+  return {pts,max:n,ticks,mark:'--invb'};
+}
+
 /* ---------- graphs ---------- */
 let G={};
 function graphBody(){
@@ -517,18 +569,18 @@ function graphBody(){
   const y=ui.per==='year',t=today(),cur=t.slice(0,7),yr=ui.at.slice(0,4);
   const a=y?yr+'-01-01':ui.at+'-01',full=y?yr+'-12-31':monthEnd(ui.at),b=full<t?full:t;
   /* balance line */
-  const pts=[{k:y?'Start of '+yr:'Start of '+monthName(ui.at,{month:'short'}),v:balance(addDays(a,-1)),x:0}];
-  if(y)for(let i=0;i<12;i++){const m=yr+'-'+p2(i+1);if(m>cur)break;const e=monthEnd(m);pts.push({k:m===cur?'Today':'End of '+monthName(m,{month:'short'}),v:balance(e<t?e:t),x:i+1})}
-  else{const by={};let run=pts[0].v;for(const x of inRange(a,b))by[x.date]=(by[x.date]||0)+signed(x);for(let s=a;s<=b;s=addDays(s,1)){run+=by[s]||0;pts.push({k:nice(s,{day:'numeric',month:'short'}),v:run,x:+s.slice(8)})}}
+  const pts=[{k:y?'Start of '+yr:'Start of '+monthName(ui.at,{month:'short'}),v:worth(addDays(a,-1)),x:0}];
+  if(y)for(let i=0;i<12;i++){const m=yr+'-'+p2(i+1);if(m>cur)break;const e=monthEnd(m);pts.push({k:m===cur?'Today':'End of '+monthName(m,{month:'short'}),v:worth(e<t?e:t),x:i+1})}
+  else{const by={};let run=pts[0].v;for(const x of inRange(a,b))by[x.date]=(by[x.date]||0)+gain(x);for(let s=a;s<=b;s=addDays(s,1)){run+=by[s]||0;pts.push({k:nice(s,{day:'numeric',month:'short'}),v:run,x:+s.slice(8)})}}
   const net=pts.at(-1).v-pts[0].v;
   /* months for the columns */
   const ms=y?Array.from({length:12},(_,i)=>yr+'-'+p2(i+1)):Array.from({length:6},(_,i)=>shift(ui.at,i-5));
-  const cols=ms.map(m=>({m,k:monthName(m,{month:'short'}).slice(0,3),i:total(m+'-01',monthEnd(m),'in'),o:total(m+'-01',monthEnd(m),'out')}));
+  const cols=ms.map(m=>({m,k:monthName(m,{month:'short'}).slice(0,3),i:total(m+'-01',monthEnd(m),'in'),o:total(m+'-01',monthEnd(m),'out'),v:total(m+'-01',monthEnd(m),'inv')}));
   G={pts,max:y?12:+full.slice(8),ticks:y?[[1,'Jan'],[4,'Apr'],[7,'Jul'],[10,'Oct'],[12,'Dec']]:[[1,'1'],[8,'8'],[15,'15'],[22,'22'],[+full.slice(8),full.slice(8)]],cols,sel:y?cur:ui.at,a,b};
   const seen=cols.filter(c=>c.m<=cur);
-  return `<div class="sec"><h2>${net>0?`You grew by ${esc(fmt(net))}`:net<0?`You shrank by ${esc(fmt(-net))}`:'Your balance held steady'}</h2><p>Balance through ${y?yr:monthName(ui.at,{month:'long'})}</p><div class="ch" id="c1"></div></div>
-  <div class="sec"><h2>Income and expenses</h2><p>${y?'Each month of '+yr:'Six months to '+monthName(ui.at,{month:'long'})}</p><div class="leg"><span><i style="background:var(--inb)"></i>Income</span><span><i style="background:var(--outb)"></i>Expenses</span></div><div class="ch" id="c2"></div>
-   <details><summary>See the numbers${ic('right')}</summary><table><thead><tr><th scope="col">Month</th><th scope="col">Income</th><th scope="col">Expenses</th><th scope="col">Balance</th></tr></thead><tbody>${seen.map(c=>`<tr><td>${c.k}</td><td>${esc(fmt(c.i))}</td><td>${esc(fmt(c.o))}</td><td>${esc(fmt(balance(monthEnd(c.m))))}</td></tr>`).join('')}</tbody></table></details></div>
+  return `<div class="sec"><h2>${net>0?`You grew by ${esc(fmt(net))}`:net<0?`You shrank by ${esc(fmt(-net))}`:'Your money held steady'}</h2><p>Balance plus investments through ${y?yr:monthName(ui.at,{month:'long'})}</p><div class="ch" id="c1"></div></div>
+  <div class="sec"><h2>Month by month</h2><p>${y?'Each month of '+yr:'Six months to '+monthName(ui.at,{month:'long'})}</p><div class="leg"><span><i style="background:var(--inb)"></i>Income</span><span><i style="background:var(--outb)"></i>Expenses</span><span><i style="background:var(--invb)"></i>Invested</span></div><div class="ch" id="c2"></div>
+   <details><summary>See the numbers${ic('right')}</summary><div style="overflow-x:auto"><table><thead><tr><th scope="col">Month</th><th scope="col">Income</th><th scope="col">Expenses</th><th scope="col">Invested</th><th scope="col">Total</th></tr></thead><tbody>${seen.map(c=>`<tr><td>${c.k}</td><td>${esc(fmt(c.i))}</td><td>${esc(fmt(c.o))}</td><td>${esc(fmt(c.v))}</td><td>${esc(fmt(worth(monthEnd(c.m))))}</td></tr>`).join('')}</tbody></table></div></details></div>
   <div class="sec" id="c3" style="margin-bottom:0">${donut()}</div>`;
 }
 function donut(){
@@ -539,29 +591,29 @@ function donut(){
   const R=88,L=2*Math.PI*R,gap=segs.length>1?4:0;let off=0;
   const rings=segs.map((s,i)=>{const len=s.v/tot*L,d=Math.max(1.500,len-gap),o=off;off+=len;return `<circle cx="118" cy="118" r="${R}" fill="none" stroke="${COL[s.c.color][1]}" stroke-width="34" stroke-dasharray="${d.toFixed(2)} ${(L-d).toFixed(2)}" stroke-dashoffset="${(-o).toFixed(2)}" data-seg="${i}"/>`}).join('');
   G.segs=segs;G.tot=tot;
-  const lim=x=>{if(y||ty==='in'||!x.c.limit)return '';const p=x.v/x.c.limit,o=x.v-x.c.limit;return `<div class="lim"><div class="meter ${o>0?'over':''}"><i style="width:${clamp(p*100,0,100)}%;${o>0?'':'background:'+COL[x.c.color][1]}"></i></div><small class="${o>0?'overtx':''}">${esc(o>0?`${fmt(o)} over your ${fmt(x.c.limit)} limit`:`${fmt(-o)} left of ${fmt(x.c.limit)}`)}</small></div>`};
-  return `<div class="head"><h2>${ty==='out'?'Where it went':'Where it came from'}</h2></div>
-  <div class="seg quiet" role="group" aria-label="Show categories for" style="margin-top:8px">${[['out','Expenses'],['in','Income']].map(([v,l])=>`<button data-act="dn" data-v="${v}" aria-pressed="${ty===v}">${l}</button>`).join('')}</div>
-  ${tot?`<div class="dn"><svg viewBox="0 0 236 236" role="img" aria-label="${ty==='out'?'Expenses':'Income'} by category, listed below"><g transform="rotate(-90 118 118)">${rings}</g></svg><div class="mid" id="mid">${midText()}</div></div>
+  const lim=x=>{if(y||ty!=='out'||!x.c.limit)return '';const p=x.v/x.c.limit,o=x.v-x.c.limit;return `<div class="lim"><div class="meter ${o>0?'over':''}"><i style="width:${clamp(p*100,0,100)}%;${o>0?'':'background:'+COL[x.c.color][1]}"></i></div><small class="${o>0?'overtx':''}">${esc(o>0?`${fmt(o)} over your ${fmt(x.c.limit)} limit`:`${fmt(-o)} left of ${fmt(x.c.limit)}`)}</small></div>`};
+  return `<div class="head"><h2>${{out:'Where it went',inv:'What you invested in',in:'Where it came from'}[ty]}</h2></div>
+  <div class="seg quiet" role="group" aria-label="Show categories for" style="margin-top:8px">${[['out','Expenses'],['inv','Invested'],['in','Income']].map(([v,l])=>`<button data-act="dn" data-v="${v}" aria-pressed="${ty===v}">${l}</button>`).join('')}</div>
+  ${tot?`<div class="dn"><svg viewBox="0 0 236 236" role="img" aria-label="${TYPES[ty].many} by category, listed below"><g transform="rotate(-90 118 118)">${rings}</g></svg><div class="mid" id="mid">${midText()}</div></div>
   <div>${list.map(x=>`<button class="cr" data-act="seeCat" data-id="${x.c.id}">${dot(x.c)}<span><b>${esc(x.c.name)}</b><small>${pc(x.v/tot)}</small></span><span class="amt">${esc(fmt(x.v))}</span>${lim(x)}</button>`).join('')}</div>`
-  :`<div class="empty" style="margin-top:16px"><h2>Nothing in this ${ui.per}</h2><p>No ${ty==='out'?'expenses':'income'} added for ${y?ui.at.slice(0,4):monthName(ui.at)}.</p></div>`}`;
+  :`<div class="empty" style="margin-top:16px"><h2>Nothing in this ${ui.per}</h2><p>No ${{out:'expenses',inv:'investments',in:'income'}[ty]} added for ${y?ui.at.slice(0,4):monthName(ui.at)}.</p></div>`}`;
 }
 const pc=p=>p<.01?'Under 1%':Math.round(p*100)+'%';
-const midText=i=>{const s=i==null?null:G.segs[i];return `<b>${esc(fmt(s?s.v:G.tot))}</b><span>${s?esc(s.c.name)+' · '+pc(s.v/G.tot):ui.dn==='out'?'Total spent':'Total earned'}</span>`};
+const midText=i=>{const s=i==null?null:G.segs[i];return `<b>${esc(fmt(s?s.v:G.tot))}</b><span>${s?esc(s.c.name)+' · '+pc(s.v/G.tot):{out:'Total spent',inv:'Total invested',in:'Total earned'}[ui.dn]}</span>`};
 function ticks(lo,hi,n=3){
   if(lo===hi){hi=lo+Math.max(100,Math.abs(lo)*.2);lo=Math.max(lo<0?-Infinity:0,lo-Math.abs(lo)*.2)}
   const raw=(hi-lo)/n,p=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw),out=[];
   for(let v=Math.floor(lo/st)*st;v<hi+st*.999;v+=st)out.push(Math.round(v));return out;
 }
-function drawLine(el){
-  const {pts,max}=G,w=el.clientWidth,h=196,vs=pts.map(p=>p.v),tk=ticks(Math.min(...vs),Math.max(...vs)),lo=tk[0],hi=tk.at(-1);
+function drawLine(el,g=G){
+  const {pts,max,mark='--in'}=g,w=el.clientWidth,h=196,vs=pts.map(p=>p.v),tk=ticks(Math.min(...vs),Math.max(...vs)),lo=tk[0],hi=tk.at(-1);
   const l=8+Math.max(...tk.map(v=>short(v).length))*7,r=10,t=12,b=26,X=x=>l+x/max*(w-l-r),Y=v=>t+(hi-v)/(hi-lo)*(h-t-b);
   const d=pts.map((p,i)=>(i?'L':'M')+X(p.x).toFixed(1)+' '+Y(p.v).toFixed(1)).join(''),e=pts.at(-1);
-  el.innerHTML=`<svg height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Balance from ${esc(fmt(pts[0].v))} to ${esc(fmt(e.v))}"><defs><linearGradient id="ar" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3fae6b" stop-opacity=".28"/><stop offset="1" stop-color="#3fae6b" stop-opacity="0"/></linearGradient></defs>
+  el.innerHTML=`<svg height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="From ${esc(fmt(pts[0].v))} to ${esc(fmt(e.v))}"><defs><linearGradient id="ar" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(${mark})" stop-opacity=".28"/><stop offset="1" style="stop-color:var(${mark})" stop-opacity="0"/></linearGradient></defs>
   ${tk.map(v=>`<path d="M${l} ${Y(v)}H${w-r}" stroke="var(--line)"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${esc(short(v))}</text>`).join('')}
-  ${G.ticks.map(([x,s])=>`<text x="${X(x)}" y="${h-6}" text-anchor="${x===max?'end':'middle'}">${s}</text>`).join('')}
-  <path d="${d}L${X(e.x)} ${h-b}L${X(pts[0].x)} ${h-b}Z" fill="url(#ar)"/><path d="${d}" fill="none" stroke="var(--in)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-  <path id="xh" d="" stroke="var(--mute)"/><circle id="xd" cx="${X(e.x)}" cy="${Y(e.v)}" r="6" fill="var(--in)" stroke="var(--bg)" stroke-width="3"/></svg><div class="tip"></div>`;
+  ${g.ticks.map(([x,s])=>`<text x="${X(x)}" y="${h-6}" text-anchor="${x===max?'end':'middle'}">${s}</text>`).join('')}
+  <path d="${d}L${X(e.x)} ${h-b}L${X(pts[0].x)} ${h-b}Z" fill="url(#ar)"/><path d="${d}" fill="none" stroke="var(${mark})" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path id="xh" d="" stroke="var(--mute)"/><circle id="xd" cx="${X(e.x)}" cy="${Y(e.v)}" r="6" fill="var(${mark})" stroke="var(--bg)" stroke-width="3"/></svg><div class="tip"></div>`;
   const tip=$('.tip',el),xh=$('#xh',el),xd=$('#xd',el);
   const show=ev=>{const px=ev.clientX-el.getBoundingClientRect().left;let p=pts[0];for(const q of pts)if(Math.abs(X(q.x)-px)<Math.abs(X(p.x)-px))p=q;
     xh.setAttribute('d',`M${X(p.x)} ${t}V${h-b}`);xd.setAttribute('cx',X(p.x));xd.setAttribute('cy',Y(p.v));tip.innerHTML=`<b>${esc(fmt(p.v))}</b><br>${esc(p.k)}`;place(tip,X(p.x),w,14)};
@@ -571,12 +623,12 @@ function drawLine(el){
 /* The tooltip sits beside the point, never over it. */
 function place(tip,x,w,gap){tip.classList.add('on');const tw=tip.offsetWidth,rt=x+gap+tw<=w;tip.style.transform=`translate(${clamp(rt?x+gap:x-gap-tw,0,w-tw)}px,0)`}
 function drawCols(el){
-  const {cols,sel}=G,w=el.clientWidth,h=196,tk=ticks(0,Math.max(100,...cols.map(c=>Math.max(c.i,c.o)))),hi=tk.at(-1),l=8+Math.max(...tk.map(v=>short(v).length))*7,t=12,b=26,sw=(w-l)/cols.length,bw=Math.min(18,(sw-8)/2),Y=v=>t+(hi-v)/hi*(h-t-b);
+  const {cols,sel}=G,w=el.clientWidth,h=196,tk=ticks(0,Math.max(100,...cols.map(c=>Math.max(c.i,c.o,c.v)))),hi=tk.at(-1),l=8+Math.max(...tk.map(v=>short(v).length))*7,t=12,b=26,sw=(w-l)/cols.length,bw=Math.min(13,(sw-8)/3),Y=v=>t+(hi-v)/hi*(h-t-b);
   const bar=(x,v,f)=>{if(!v)return '';const y=Math.min(Y(v),h-b-3),r=Math.min(5,bw/2,h-b-y);return `<path d="M${x} ${h-b}V${y+r}Q${x} ${y} ${x+r} ${y}H${x+bw-r}Q${x+bw} ${y} ${x+bw} ${y+r}V${h-b}Z" fill="${f}"/>`};
-  el.innerHTML=`<svg height="${h}" viewBox="0 0 ${w} ${h}" role="group" aria-label="Income and expenses by month">${tk.map(v=>`<path d="M${l} ${Y(v)}H${w}" stroke="var(--line)"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${esc(short(v))}</text>`).join('')}
-  ${cols.map((c,i)=>{const m=l+sw*i+sw/2;return `<g data-col="${i}" tabindex="0" role="img" aria-label="${c.k}: income ${esc(fmt(c.i))}, expenses ${esc(fmt(c.o))}" style="outline-offset:-2px"><rect x="${l+sw*i}" y="0" width="${sw}" height="${h}" fill="transparent"/>${bar(m-bw-1,c.i,'var(--inb)')}${bar(m+1,c.o,'var(--outb)')}<text class="${c.m===sel?'on':''}" x="${m}" y="${h-6}" text-anchor="middle">${cols.length>6?c.k[0]:c.k}</text></g>`}).join('')}</svg><div class="tip"></div>`;
+  el.innerHTML=`<svg height="${h}" viewBox="0 0 ${w} ${h}" role="group" aria-label="Income, expenses and investments by month">${tk.map(v=>`<path d="M${l} ${Y(v)}H${w}" stroke="var(--line)"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${esc(short(v))}</text>`).join('')}
+  ${cols.map((c,i)=>{const m=l+sw*i+sw/2;return `<g data-col="${i}" tabindex="0" role="img" aria-label="${c.k}: income ${esc(fmt(c.i))}, expenses ${esc(fmt(c.o))}, invested ${esc(fmt(c.v))}" style="outline-offset:-2px"><rect x="${l+sw*i}" y="0" width="${sw}" height="${h}" fill="transparent"/>${bar(m-bw*1.5-2,c.i,'var(--inb)')}${bar(m-bw/2,c.o,'var(--outb)')}${bar(m+bw/2+2,c.v,'var(--invb)')}<text class="${c.m===sel?'on':''}" x="${m}" y="${h-6}" text-anchor="middle">${cols.length>6?c.k[0]:c.k}</text></g>`}).join('')}</svg><div class="tip"></div>`;
   const tip=$('.tip',el),gs=$$('[data-col]',el);
-  const show=i=>{const c=cols[i];gs.forEach((g,k)=>g.style.opacity=k===i?1:.45);tip.innerHTML=`${esc(monthName(c.m))}<div><i style="background:var(--inb)"></i><b>${esc(fmt(c.i))}</b> in</div><div><i style="background:var(--outb)"></i><b>${esc(fmt(c.o))}</b> out</div>`;place(tip,l+sw*i+sw/2,w,bw+8)};
+  const show=i=>{const c=cols[i];gs.forEach((g,k)=>g.style.opacity=k===i?1:.45);tip.innerHTML=`${esc(monthName(c.m))}<div><i style="background:var(--inb)"></i><b>${esc(fmt(c.i))}</b> in</div><div><i style="background:var(--outb)"></i><b>${esc(fmt(c.o))}</b> out</div><div><i style="background:var(--invb)"></i><b>${esc(fmt(c.v))}</b> invested</div>`;place(tip,l+sw*i+sw/2,w,bw*1.5+10)};
   const hide=()=>{tip.classList.remove('on');gs.forEach(g=>g.style.opacity=1)};
   gs.forEach((g,i)=>{g.onpointerenter=g.onpointerdown=g.onfocus=()=>show(i);g.onblur=hide});el.onpointerleave=el.onpointercancel=hide;
 }
@@ -585,19 +637,20 @@ function wireDonut(){
   const set=i=>{on=i;mid.innerHTML=midText(i);cs.forEach((c,k)=>c.style.opacity=i==null||k===i?1:.35)};
   cs.forEach((c,i)=>{c.onpointerenter=e=>{if(e.pointerType==='mouse')set(i)};c.onpointerleave=e=>{if(e.pointerType==='mouse')set(null)};c.onclick=e=>{if(e.pointerType!=='mouse')set(on===i?null:i)}});
 }
-function draw(){const a=$('#c1'),b=$('#c2');if(a)drawLine(a);if(b)drawCols(b);wireDonut()}
+function draw(){const a=$('#c1'),b=$('#c2'),c=$('#c4');if(a)drawLine(a);if(b)drawCols(b);if(c)drawLine(c,investLine());wireDonut()}
 
 /* ---------- render ---------- */
 const dark=matchMedia('(prefers-color-scheme:dark)');
 function render(top){
-  if(!S.ready){document.body.className='fresh';$('#view').innerHTML=welcome();paint('#a9dcff','#14233f');return}
+  if(!S.ready){document.body.className='fresh';$('#view').innerHTML=welcome();paint('#a3d8fb','#0f1d38');plant();return}
   document.body.className='';
-  const t=TABS.find(x=>x[0]===ui.tab);document.body.style.setProperty('--field',COL[t[3]][0]);
+  const f=COL[FIELD[ui.tab]][0];document.body.style.setProperty('--field',f);
   $('#view').innerHTML=V[ui.tab]();
   $('#tabs').innerHTML=TABS.map(([id,l,i],k)=>(k===2?`<button id="add" data-act="add" aria-label="Add an entry">${ic('plus')}</button>`:'')+`<button data-act="tab" data-v="${id}" ${id===ui.tab?'aria-current="page"':''}><span>${ic(i)}</span>${l}</button>`).join('');
   const down=ui.tab==='home'&&growth().mood==='down';
-  paint(ui.tab==='home'?(down?'#c5cfe6':'#a9dcff'):COL[t[3]][0],ui.tab==='home'?(down?'#20222f':'#14233f'):'#1b1e1f');
-  if(ui.tab==='graphs')draw();
+  paint(ui.tab==='home'?(down?'#bcc6dc':'#a3d8fb'):f,ui.tab==='home'?(down?'#1c1f2b':'#0f1d38'):'#1b1e1f');
+  plant();
+  if(ui.tab==='graphs'||ui.tab==='invest')draw();
   if(top)scrollTo(0,0);
 }
 function paint(l,d){
@@ -635,8 +688,8 @@ function drawEntry(anim=true){
   const cats=S.cats.filter(c=>c.type===D.type),x0=$('.pick',dlg)?.scrollLeft||0;
   open(`<div class="sh ent ${D.type}" ${anim?'':'style="animation:none"'}><h2 id="dlgt" class="sr">${D.id?'Edit entry':'Add an entry'}</h2>
   <div class="etop"><div class="shh"><button class="ib on-field" style="background:rgba(255,255,255,.55)" data-act="close" aria-label="Close">${ic('x')}</button>
-   <div class="seg" role="group" aria-label="Type">${[['out','Expense'],['in','Income']].map(([v,l])=>`<button data-act="etype" data-v="${v}" aria-pressed="${D.type===v}">${l}</button>`).join('')}</div>
-   ${D.id?`<button class="ib on-field" style="background:rgba(255,255,255,.55)" data-act="del" aria-label="Delete entry">${ic('trash')}</button>`:'<span style="width:44px"></span>'}</div>
+   <div class="seg" role="group" aria-label="Type">${Object.entries(TYPES).map(([v,o])=>`<button data-act="etype" data-v="${v}" aria-pressed="${D.type===v}">${o.one}</button>`).join('')}</div>
+   ${D.id?`<button class="ib on-field" style="background:rgba(255,255,255,.55)" data-act="del" aria-label="Delete entry">${ic('trash')}</button>`:'<span class="gap" style="width:44px"></span>'}</div>
    <output class="eamt" id="eamt" aria-live="polite"></output></div>
   <div class="pick" role="group" aria-label="Category">${cats.map(c=>`<button class="cat" data-act="ecat" data-id="${c.id}" aria-pressed="${D.cat===c.id}">${dot(c)}<span>${esc(c.name)}</span></button>`).join('')}<button class="cat" data-act="newcat"><span class="dot add">${ic('plus')}</span><span>New</span></button></div>
   <div class="opts"><label class="opt">${ic('cal')}<span id="edl"></span><input type="date" id="edate" max="${today()}" value="${D.date}" aria-label="Date"></label>
@@ -649,7 +702,7 @@ function drawEntry(anim=true){
 function syncEntry(){
   const s=amtText(),e=$('#eamt');e.textContent=s;e.className='eamt'+(D.amt?'':' z')+(s.length>9?' m':'');
   $('#edl').textContent=D.date===today()?'Today':D.date===addDays(today(),-1)?'Yesterday':nice(D.date,{day:'numeric',month:'short'});
-  const b=$('#esave'),ok=parse(D.amt)>0;b.disabled=!ok||!D.cat;b.textContent=!ok?'Enter an amount':!D.cat?'Pick a category':D.id?'Save changes':D.type==='in'?'Add income':'Add expense';
+  const b=$('#esave'),ok=parse(D.amt)>0;b.disabled=!ok||!D.cat;b.textContent=!ok?'Enter an amount':!D.cat?'Pick a category':D.id?'Save changes':{in:'Add income',out:'Add expense',inv:'Add investment'}[D.type];
 }
 function key(k){
   let a=D.amt;
@@ -666,14 +719,14 @@ function saveEntry(){
     if(d.rep&&r)Object.assign(r,{type:x.type,amt,cat:x.cat,note:x.note});
     else if(d.rep){x.rec=uid()+'r';S.rec.push({id:x.rec,type:x.type,amt,cat:x.cat,note:x.note,dom,next:nextMonth(x.date,dom)})}
     else if(r)S.rec=S.rec.filter(q=>q!==r);
-  },old?'Saved':d.rep?'Added. It will repeat every month.':d.type==='in'?'Income added':'Expense added',true);
+  },old?'Saved':d.rep?'Added. It will repeat every month.':{in:'Income added',out:'Expense added',inv:'Investment added'}[d.type],true);
 }
 
 /* add or edit a category */
 function category(c,type,back){
-  D={k:'cat',back,id:c?.id,type:c?.type||type,name:c?.name||'',icon:c?.icon||(type==='in'?'star':'leaf'),color:c?.color||Object.keys(COL).find(k=>!S.cats.some(x=>x.type===type&&x.color===k))||'mint',limit:c?.limit?plain(c.limit):''};
+  D={k:'cat',back,id:c?.id,type:c?.type||type,name:c?.name||'',icon:c?.icon||{in:'star',out:'leaf',inv:'sprout'}[type],color:c?.color||Object.keys(COL).find(k=>!S.cats.some(x=>x.type===type&&x.color===k))||'mint',limit:c?.limit?plain(c.limit):''};
   const used=c?S.tx.filter(x=>x.cat===c.id).length:0,fixed=c&&c.id.startsWith('other-');
-  open(`<div class="sh"><div class="shh"><h2 id="dlgt">${c?'Edit category':D.type==='in'?'New income category':'New expense category'}</h2>${xbtn}</div><div style="padding:0 20px">
+  open(`<div class="sh"><div class="shh"><h2 id="dlgt">${c?'Edit category':{in:'New income category',out:'New expense category',inv:'New investment category'}[D.type]}</h2>${xbtn}</div><div style="padding:0 20px">
   <div style="display:flex;gap:14px;align-items:flex-end"><span class="dot" id="cprev" style="width:54px;height:54px;flex:none"></span><label class="f" style="flex:1;margin-top:4px"><span>Name</span><input id="cname" maxlength="24" value="${esc(D.name)}" autocomplete="off" enterkeyhint="done"></label></div>
   ${D.type==='out'?`<label class="f"><span>Monthly limit (optional)</span><input id="climit" inputmode="decimal" value="${D.limit}" placeholder="No limit" autocomplete="off"></label>`:''}
   <p class="lbl" style="margin-top:18px">Color</p><div class="sw">${Object.entries(COL).map(([k,v])=>`<button data-act="ccol" data-v="${k}" style="background:${v[0]}" aria-label="${CNAME[k]}"></button>`).join('')}</div>
@@ -703,12 +756,12 @@ function saveCat(){
 function goal(){
   const g=growth();D={k:'goal'};
   open(`<div class="sh"><div class="shh"><h2 id="dlgt">How your tree grows</h2>${xbtn}</div><div style="padding:0 20px">
-  <p class="mute" style="margin-bottom:14px">Its size is how much you have saved. Its mood is your last 30 days: green when you earn more than you spend, dropping leaves when you don't.</p>
-  <div class="stg" tabindex="0" role="group" aria-label="Stages">${STAGES.map(([n],i)=>`<div class="${i===g.st?'on':''}">${mini(i)}<b>${n}</b>${i===0?'Nothing saved':i===1?'First savings':esc(short(need(i)))}</div>`).join('')}</div>
-  <label class="f"><span>Savings for a full tree</span><input id="ggoal" inputmode="decimal" value="${plain(S.goal)}" autocomplete="off"></label>
+  <p class="mute" style="margin-bottom:14px">Its size is your balance plus everything you've invested. Its mood is your last 30 days: green when you earn more than you spend, dropping leaves when you don't. Investing never makes it droop.</p>
+  <div class="stg" tabindex="0" role="group" aria-label="Stages">${STAGES.map(([n],i)=>`<div class="${i===g.st?'on':''}">${D3.api?`<img alt="" width="92" height="84"${D3.pics[i]?` src="${D3.pics[i]}"`:''}>`:mini(i)}<b>${n}</b>${i===0?'Nothing saved':i===1?'First savings':esc(short(need(i)))}</div>`).join('')}</div>
+  <label class="f"><span>Saved and invested for a full tree</span><input id="ggoal" inputmode="decimal" value="${plain(S.goal)}" autocomplete="off"></label>
   <label class="f"><span>Starting balance</span><input id="gstart" inputmode="decimal" value="${plain(S.start)}" placeholder="0" autocomplete="off"><em>Money you had before your first entry here.</em></label>
   <p class="err" id="gerr" role="alert"></p><button class="btn wide" data-act="saveGoal">Save</button></div></div>`);
-  const on=$('.stg .on',dlg);if(on)on.parentNode.scrollLeft=on.offsetLeft-120;
+  const on=$('.stg .on',dlg);if(on)on.parentNode.scrollLeft=on.offsetLeft-120;pics();
 }
 function readMoney(gid,sid){
   const g=parse($(gid).value),raw=$(sid).value.trim(),s=raw?parse(raw):0;
@@ -717,8 +770,8 @@ function readMoney(gid,sid){
 }
 function welcome(){
   const inr=/Kolkata|Calcutta/.test(Intl.DateTimeFormat().resolvedOptions().timeZone||'');if(!welcome.c){welcome.c=1;S.cur=inr?'INR':'USD'}
-  return `<div class="wel"><div class="bar pad" style="justify-content:center"><span class="word">Sprout</span></div><h1>Plant your money seed</h1><div class="art">${scene(0,'up')}</div>
-  <section class="sheet pad" style="padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))"><p class="mute" style="text-align:center;max-width:34ch;margin:0 auto">Add what you earn and spend. The more you save, the bigger it grows.</p>
+  return `<div class="wel"><div class="bar pad" style="justify-content:center"><span class="word">Sprout</span></div><h1>Plant your money seed</h1><div class="art"><div class="s3" id="s3" data-st="0" data-mood="flat" data-pop=""></div></div>
+  <section class="sheet pad" style="padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))"><p class="mute" style="text-align:center;max-width:34ch;margin:0 auto">Add what you earn, spend and invest. The more you save, the bigger it grows.</p>
   <label class="f"><span>Currency</span><select id="wcur">${Object.entries(CUR).map(([k,v])=>`<option value="${k}" ${k===S.cur?'selected':''}>${k} · ${v[1]}</option>`).join('')}</select></label>
   <label class="f"><span>Money you have now</span><input id="wstart" inputmode="decimal" placeholder="0" autocomplete="off"></label>
   <label class="f"><span>Savings for a full tree</span><input id="wgoal" inputmode="decimal" value="100000" autocomplete="off"><em>You can change all of this later.</em></label>
@@ -734,7 +787,7 @@ async function give(name,type,text){
 function csv(){
   /* A leading = + - @ would run as a formula in a spreadsheet, so text cells get a quote mark. */
   const q=s=>`"${String(s).replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')}"`;
-  return '\ufeffDate,Type,Category,Note,Amount,Currency\r\n'+[...S.tx].sort(newest).map(x=>[x.date,x.type==='in'?'Income':'Expense',q(cat(x.cat).name),q(x.note),(signed(x)/100).toFixed(2),S.cur].join(',')).join('\r\n');
+  return '\ufeffDate,Type,Category,Note,Amount,Currency\r\n'+[...S.tx].sort(newest).map(x=>[x.date,{in:'Income',out:'Expense',inv:'Investment'}[x.type],q(cat(x.cat).name),q(x.note),(signed(x)/100).toFixed(2),S.cur].join(',')).join('\r\n');
 }
 $('#file').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;let j=null;try{j=clean(JSON.parse(await f.text()))}catch(err){}
@@ -746,9 +799,9 @@ $('#file').onchange=async e=>{
 let armed=0;
 const A={
 tab:b=>{ui.tab=b.dataset.v;ui.lim=80;if(ui.tab==='history'){ui.q='';ui.ft='all'}render(true)},
-add:()=>entry(null),edit:b=>{const x=S.tx.find(t=>t.id===b.dataset.id);if(x)entry(x)},
+add:()=>entry(null,ui.tab==='invest'?'inv':'out'),edit:b=>{const x=S.tx.find(t=>t.id===b.dataset.id);if(x)entry(x)},
 hide:()=>{S.hide=!S.hide;save();render()},goal,close,
-seeType:b=>{ui.tab='history';ui.ft=b.dataset.v;ui.q='';render(true)},seeCat:b=>{ui.tab='history';ui.ft='all';ui.q=cat(b.dataset.id).name;render(true)},
+seeType:b=>{ui.tab='history';ui.ft=b.dataset.v;ui.q='';render(true)},seeCat:b=>{const c=cat(b.dataset.id);ui.tab='history';ui.ft=c.type;ui.q=c.name;render(true)},
 ft:b=>{ui.ft=b.dataset.v;ui.lim=80;$$('[data-act=ft]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#hist').innerHTML=histList()},
 more:()=>{ui.lim+=120;$('#hist').innerHTML=histList()},
 per:b=>{ui.per=b.dataset.v;if(ui.at>today().slice(0,7))ui.at=today().slice(0,7);render()},
@@ -787,7 +840,7 @@ document.addEventListener('keydown',e=>{
 dlg.addEventListener('cancel',e=>{e.preventDefault();close()});
 dlg.addEventListener('click',e=>{if(e.target===dlg)close()});
 dark.addEventListener('change',()=>render());
-let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;if(S.ready&&ui.tab==='graphs')draw()}});
+let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;if(S.ready&&(ui.tab==='graphs'||ui.tab==='invest'))draw()}});
 /* The app can sit open for days: catch up on repeats and the date when it comes back. */
 let seenDay=today();
 document.addEventListener('visibilitychange',()=>{if(document.hidden||today()===seenDay)return;seenDay=today();if(S.ready){runRepeats();if(!dlg.open)render()}});
