@@ -1,12 +1,12 @@
 {
   "name": "Sprout",
   "short_name": "Sprout",
-  "description": "Track income, expenses and investments, and watch a sprout grow into a tree as your money grows.",
+  "description": "Track income, expenses and investments, and set spending limits that drain like a battery.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#a3d8fb",
-  "theme_color": "#a3d8fb",
+  "background_color": "#b94b40",
+  "theme_color": "#b94b40",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
